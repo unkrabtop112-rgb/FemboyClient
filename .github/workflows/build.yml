@@ -1,3 +1,4 @@
+# .github/workflows/build.yml
 name: build
 on: [push, workflow_dispatch]
 jobs:
@@ -9,6 +10,14 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.1' }
-      - run: gradle build
+      - name: unzip
+        run: |
+          unzip -o ./*.zip -d app
+          echo "DIR=$(dirname "$(find app -name settings.gradle | head -1)")" >> "$GITHUB_ENV"
+      - name: build
+        run: gradle build
+        working-directory: ${{ env.DIR }}
       - uses: actions/upload-artifact@v4
-        with: { name: FemboyClient, path: build/libs/*.jar }
+        with:
+          name: FemboyClient
+          path: ${{ env.DIR }}/build/libs/*.jar
